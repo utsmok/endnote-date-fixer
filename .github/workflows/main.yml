@@ -6,7 +6,9 @@ on:
       - 'v*' # Trigger the workflow on version tags like v1.0, v1.2.1, etc.
 
 jobs:
-  build:
+  build-and-release:
+    permissions:
+      contents: write 
     runs-on: ubuntu-latest
 
     steps:
