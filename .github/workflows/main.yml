@@ -1,0 +1,32 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - 'v*' # Trigger the workflow on version tags like v1.0, v1.2.1, etc.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build XPI
+        run: |
+          XPI_NAME="endnote-date-fixer.xpi"
+          # Create a zip file containing the necessary source files
+          # The -j flag junks the path, so it doesn't create nested folders in the zip
+          zip -r $XPI_NAME bootstrap.js date-fixer.js manifest.json locale/
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          # The release will be named after the tag
+          name: Release ${{ github.ref_name }}
+          # Use the tag's message as the release notes
+          body: |
+            See [CHANGELOG.md](CHANGELOG.md) for details.
+          files: |
+            endnote-date-fixer.xpi
