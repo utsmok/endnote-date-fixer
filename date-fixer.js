@@ -114,7 +114,11 @@ DateFixer = {
 			if (itemWasUpdated) updatedCount++;
 		}
 
-		const reportMessage = `Processing complete. Updated dates for ${updatedCount} items and cleaned up the associated notes.`;
-		window.alert(reportMessage, "EndNote Date Fixer");
+		// Get localized strings
+		const [reportMessage, title] = await window.document.l10n.formatValues([
+			{ id: 'date-fixer-success-message', args: { count: updatedCount } },
+			{ id: 'date-fixer-title' }
+		]);
+		window.alert(reportMessage, title);
 	}
 };

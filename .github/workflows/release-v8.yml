@@ -1,0 +1,66 @@
+name: Release Zotero 8
+
+on:
+  push:
+    tags:
+      - 'v8-*'  # Trigger on tags like v8-1.0.0, v8-1.1.0, etc.
+
+jobs:
+  build-and-release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate manifest version
+        run: |
+          MAX_VERSION=$(jq -r '.applications.zotero.strict_max_version' manifest.json)
+          if [[ ! "$MAX_VERSION" =~ ^8\. ]]; then
+            echo "ERROR: manifest.json strict_max_version is '$MAX_VERSION', expected '8.x' for Zotero 8 build"
+            exit 1
+          fi
+          echo "✓ Manifest validated for Zotero 8 ($MAX_VERSION)"
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/v8-}" >> $GITHUB_OUTPUT
+
+      - name: Build XPI
+        run: |
+          XPI_NAME="endnote-date-fixer-v8-${{ steps.version.outputs.VERSION }}.xpi"
+          zip -r $XPI_NAME bootstrap.js date-fixer.js manifest.json locale/
+          echo "XPI_FILE=$XPI_NAME" >> $GITHUB_ENV
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xpi-v8
+          path: ${{ env.XPI_FILE }}
+          retention-days: 90
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Zotero 8 v${{ steps.version.outputs.VERSION }}
+          body: |
+            ## Zotero 8 Release v${{ steps.version.outputs.VERSION }}
+
+            ### Installation
+            1. Download the `endnote-date-fixer-v8-${{ steps.version.outputs.VERSION }}.xpi` file below
+            2. In Zotero 8, go to Tools → Add-ons
+            3. Click the gear icon → Install Add-on From File
+            4. Select the downloaded XPI file
+
+            ### Requirements
+            - Zotero 8.0 or later (also compatible with Zotero 7.0+)
+
+            ### Zotero 7 Users
+            If you're still using Zotero 7, you can use this release or install the [v7 release](https://github.com/utsmok/endnote-date-fixer/releases/tag/v7-${{ steps.version.outputs.VERSION }}) specifically for Zotero 7.
+
+            ---
+            See [CHANGELOG.md](https://github.com/utsmok/endnote-date-fixer/blob/v8/CHANGELOG.md) for details.
+          files: |
+            ${{ env.XPI_FILE }}
