@@ -1,7 +1,7 @@
 {
 	"manifest_version": 2,
 	"name": "EndNote Date Fixer",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "After an EndNote XML import, this tool corrects the 'Date Added' and 'Date Modified' fields from data stored in notes.",
     "homepage_url": "https://github.com/utsmok/endnote-date-fixer",
 	"applications": {

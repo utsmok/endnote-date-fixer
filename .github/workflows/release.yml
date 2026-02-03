@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Trigger on version tags like v1.0.0, v1.2.1, etc.
+
+jobs:
+  build-and-release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Build XPI
+        run: |
+          XPI_NAME="endnote-date-fixer-${{ steps.version.outputs.VERSION }}.xpi"
+          zip -r $XPI_NAME bootstrap.js date-fixer.js manifest.json locale/
+          echo "XPI_FILE=$XPI_NAME" >> $GITHUB_ENV
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: v${{ steps.version.outputs.VERSION }}
+          body: |
+            ## Release v${{ steps.version.outputs.VERSION }}
+
+            ### Installation
+            1. Download the `endnote-date-fixer-${{ steps.version.outputs.VERSION }}.xpi` file below
+            2. In Zotero, go to Tools → Add-ons
+            3. Click the gear icon → Install Add-on From File
+            4. Select the downloaded XPI file
+
+            ### Requirements
+            - Zotero 7.0 or later
+            - Zotero 8.0 or later
+
+            ---
+            See [CHANGELOG.md](https://github.com/utsmok/endnote-date-fixer/blob/main/CHANGELOG.md) for details.
+          files: |
+            ${{ env.XPI_FILE }}
