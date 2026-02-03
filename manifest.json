@@ -9,7 +9,7 @@
 			"id": "endnote-date-fixer@samuelmok.cc",
             "update_url": "https://github.com/utsmok/endnote-date-fixer/",
     		"strict_min_version": "7.0",
-            "strict_max_version": "7.1.*"
+            "strict_max_version": "8.*"
 		}
 	}
 }
