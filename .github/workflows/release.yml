@@ -34,15 +34,11 @@ jobs:
 
             ### Installation
             1. Download the `endnote-date-fixer-${{ steps.version.outputs.VERSION }}.xpi` file below
-            2. In Zotero, go to Tools → Add-ons
-            3. Click the gear icon → Install Add-on From File
+            2. In Zotero, go to Tools → Plugins
+            3. Click the gear icon → Install Plugin From File
             4. Select the downloaded XPI file
 
             ### Requirements
-            - Zotero 7.0 or later
-            - Zotero 8.0 or later
-
-            ---
-            See [CHANGELOG.md](https://github.com/utsmok/endnote-date-fixer/blob/main/CHANGELOG.md) for details.
+            - Zotero 7 to 11
           files: |
             ${{ env.XPI_FILE }}
